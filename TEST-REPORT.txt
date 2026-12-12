@@ -1,0 +1,41 @@
+BitScribe ARM Full Speed 3.0.0 - what was built and how it was checked (12 Dec 2026)
+
+Files
+- BitScribe-ARM-Full-Speed.html            the whole course in one file, runs in a browser
+- bitscribe-arm-full-speed_3.0.0_amd64.deb  desktop app for Debian/Ubuntu (port 41376)
+- BitScribe-ARM-Full-Speed-3.0.0.apk       Android 5 to 14 (package app.bitscribe.armfullspeed)
+All three use their own names, address and saved-progress key, so they install
+beside BitScribe ARM Quest, Adaptive and Core First without touching them.
+
+Course: 37 units, 241 lessons, 168 of them coding lessons, 236 program parts.
+
+Checks
+- Every coding lesson's solution was run in the ARM emulator: 168 of 168 pass,
+  both with the course runner and again through the app's own worker code.
+- The whole program links and runs with nothing done, half done, and all
+  done with only the learner's own code, and exported projects link.
+- Speed race on the emulated core (cycles per weight, 64 x 2560 BitLinear):
+  simple C 20.29, best C 5.26, Rust 5.26, lookup table 21.21, C bit planes 4.67,
+  C with NEON intrinsics 1.05, the course's hand NEON 0.72.
+- APK: zip test, v1 signature (PKCS7) verified, v2 signature and digest
+  verified, manifest reads app.bitscribe.armfullspeed 3.0.0 (code 300),
+  label "BitScribe ARM Full Speed", min SDK 21, target 34.
+- deb: installed, launcher served the app and data, websocket handshake and
+  ping work, it exits about 20 seconds after the last window closes, removed cleanly.
+
+Quality bar (13 checks), finished program, small in-app model, 12 pages, 2 chapters
+  Photosynthesis (teens)             9 of 13
+  The French Revolution (general)   10 of 13
+  Introductory statistics (univ.)   10 of 13
+  Baking bread at home (general)     9 of 13
+  The structure checks pass (objectives, worked examples, summaries, exercises,
+  answers, glossary, diagrams, page limit, repeats). The small model fails the
+  writing checks: self-review, staying on topic, and chat marks. References
+  fail here only because this test ran offline. The small model cannot write
+  sellable books; the course says so.
+- With a stand-in model that always answers in the right form (30 pages),
+  11 of 13 pass; the two misses come from its canned text, not the program.
+- Not tested here: the official BitNet b1.58 2B4T weights, because
+  huggingface.co is blocked in this sandbox. The course's final unit and the
+  exported README give the steps to download them at home, load them and run
+  the five-topic test against the same 13 checks.
