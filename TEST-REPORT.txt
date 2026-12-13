@@ -1,41 +1,47 @@
-BitScribe ARM Full Speed 3.0.0 - what was built and how it was checked (12 Dec 2026)
+BitScribe in ARM 1.0.0 - test report (13 December 2026)
+=======================================================
 
-Files
-- BitScribe-ARM-Full-Speed.html            the whole course in one file, runs in a browser
-- bitscribe-arm-full-speed_3.0.0_amd64.deb  desktop app for Debian/Ubuntu (port 41376)
-- BitScribe-ARM-Full-Speed-3.0.0.apk       Android 5 to 14 (package app.bitscribe.armfullspeed)
-All three use their own names, address and saved-progress key, so they install
-beside BitScribe ARM Quest, Adaptive and Core First without touching them.
+Course
+- 105 lessons in 18 units (the long Full Speed course had 244).
+- Every lesson's own test, run with the course's solution on the app's ARM emulator
+  (node, the same emulator code as the app): 103 lessons ran, 0 failed. The final test
+  lesson ran separately and passed in 672.6 s.
+- Every coding lesson as a real ARM build, through the app's own real-build code and the
+  desktop launcher (GNU as and gcc for armhf, linked static, run with qemu-arm-static on an
+  x86_64 PC): 98 lessons built, ran and passed, including the final test lesson (14.3 s).
+  For each lesson a deliberately broken copy was also sent; the launcher reported the
+  assembler error with the right unit and line. (In 4 lessons the broken copy happened
+  to change nothing, so that part of the check did not apply.)
+- Whole-program checks: the course's full program, a partly done course filled in with the
+  course's code, and an all-own-code program all link; exported projects link.
 
-Course: 37 units, 241 lessons, 168 of them coding lessons, 236 program parts.
+Desktop app (Linux .deb)
+- Installed with dpkg on Ubuntu, started, served the app only on 127.0.0.1 with a random key;
+  requests without the key, with another Host or another Origin are refused.
+- --check-tools finds the GNU ARM tools and qemu; with them missing it says which apt
+  packages to install, and lessons stay on the emulator.
+- Writer page, "Run on real ARM": built the learner's whole program, wrote a book and sent the
+  Markdown and PDF back; the same with a model folder in ~/BitScribe/models (official layout).
+- bitscribe-in-arm --final-test --offline (8 books, 10 pages, small model): ran to the end and
+  printed the summary. Result below.
+- bitscribe-in-arm --model NAME --topic ... and train --out NAME: wrote a book; trained and
+  saved a model that then loaded by name.
+- Removed cleanly with dpkg -r.
 
-Checks
-- Every coding lesson's solution was run in the ARM emulator: 168 of 168 pass,
-  both with the course runner and again through the app's own worker code.
-- The whole program links and runs with nothing done, half done, and all
-  done with only the learner's own code, and exported projects link.
-- Speed race on the emulated core (cycles per weight, 64 x 2560 BitLinear):
-  simple C 20.29, best C 5.26, Rust 5.26, lookup table 21.21, C bit planes 4.67,
-  C with NEON intrinsics 1.05, the course's hand NEON 0.72.
-- APK: zip test, v1 signature (PKCS7) verified, v2 signature and digest
-  verified, manifest reads app.bitscribe.armfullspeed 3.0.0 (code 300),
-  label "BitScribe ARM Full Speed", min SDK 21, target 34.
-- deb: installed, launcher served the app and data, websocket handshake and
-  ping work, it exits about 20 seconds after the last window closes, removed cleanly.
+Android (.apk)
+- Signed with a new key for this app (v1 and v2 signatures checked), package
+  app.bitscribe.inarm.course, label "BitScribe in ARM", version 1.0.0 (code 100).
+  It installs beside the other BitScribe apps. Not tried on a phone here.
 
-Quality bar (13 checks), finished program, small in-app model, 12 pages, 2 chapters
-  Photosynthesis (teens)             9 of 13
-  The French Revolution (general)   10 of 13
-  Introductory statistics (univ.)   10 of 13
-  Baking bread at home (general)     9 of 13
-  The structure checks pass (objectives, worked examples, summaries, exercises,
-  answers, glossary, diagrams, page limit, repeats). The small model fails the
-  writing checks: self-review, staying on topic, and chat marks. References
-  fail here only because this test ran offline. The small model cannot write
-  sellable books; the course says so.
-- With a stand-in model that always answers in the right form (30 pages),
-  11 of 13 pass; the two misses come from its canned text, not the program.
-- Not tested here: the official BitNet b1.58 2B4T weights, because
-  huggingface.co is blocked in this sandbox. The course's final unit and the
-  exported README give the steps to download them at home, load them and run
-  the five-topic test against the same 13 checks.
+Single HTML
+- Built from the same app files as the .apk and .deb; the app's own checks pass on those files.
+
+Final test with the small model (offline, sample articles only)
+- Books that pass all 11 checks: 0 of 8, as expected for the small model. Each book passes 6
+  to 8 of the 11. All 8 fail on the model's own explanation, the share of the model's sections
+  that pass the checks, and index size; some also on reading level or glossary size. Full results: final-test-small-model/summary.txt.
+
+Not tested here
+- The official microsoft/bitnet-b1.58-2B-4T weights: huggingface.co could not be reached from
+  the build machine. README.txt has the download steps and the one command to run.
+- A real ARM computer (Raspberry Pi) and an Android phone.
