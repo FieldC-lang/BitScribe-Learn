@@ -1,47 +1,62 @@
-BitScribe in ARM 1.0.0 - test report (13 December 2026)
-=======================================================
+BitScribe in Java 1.0.0 - test report (13 December 2026)
+========================================================
+
+Tested on a 4-core x86_64 Linux PC with OpenJDK 21 (javac --release 17, so the code also
+runs on Java 17).
 
 Course
-- 105 lessons in 18 units (the long Full Speed course had 244).
-- Every lesson's own test, run with the course's solution on the app's ARM emulator
-  (node, the same emulator code as the app): 103 lessons ran, 0 failed. The final test
-  lesson ran separately and passed in 672.6 s.
-- Every coding lesson as a real ARM build, through the app's own real-build code and the
-  desktop launcher (GNU as and gcc for armhf, linked static, run with qemu-arm-static on an
-  x86_64 PC): 98 lessons built, ran and passed, including the final test lesson (14.3 s).
-  For each lesson a deliberately broken copy was also sent; the launcher reported the
-  assembler error with the right unit and line. (In 4 lessons the broken copy happened
-  to change nothing, so that part of the check did not apply.)
-- Whole-program checks: the course's full program, a partly done course filled in with the
-  course's code, and an all-own-code program all link; exported projects link.
+- 105 lessons in 18 units, mostly following BitScribe in Rust.
+- Every lesson's program (the course's solution, put together exactly as the app does it),
+  compiled with real javac and run with real java, all from scratch: 105 of 105 passed. Each
+  run's output must contain what the lesson expects, and test lessons must pass their tests.
+  The last lessons train the official BitNet design (otrain 64 s, graduation 108 s) and the
+  final test lesson ran with a tiny random model in the official file layout (12 s).
+- The app puts each lesson's program together in the browser; for all 105 lessons that text
+  is exactly the same as the program checked above.
+- The app's code comparison: all 397 coding items match themselves and a respaced copy
+  without comments. A copy of each with its last semicolon removed was caught as different
+  in all 391 items where that semicolon was code (5 items have none, and in 1 it was inside
+  a comment, which the comparison rightly ignores).
+- 2100 drills (20 per coding lesson), built from real lines of each solution.
 
 Desktop app (Linux .deb)
-- Installed with dpkg on Ubuntu, started, served the app only on 127.0.0.1 with a random key;
-  requests without the key, with another Host or another Origin are refused.
-- --check-tools finds the GNU ARM tools and qemu; with them missing it says which apt
-  packages to install, and lessons stay on the emulator.
-- Writer page, "Run on real ARM": built the learner's whole program, wrote a book and sent the
-  Markdown and PDF back; the same with a model folder in ~/BitScribe/models (official layout).
-- bitscribe-in-arm --final-test --offline (8 books, 10 pages, small model): ran to the end and
-  printed the summary. Result below.
-- bitscribe-in-arm --model NAME --topic ... and train --out NAME: wrote a book; trained and
-  saved a model that then loaded by name.
-- Removed cleanly with dpkg -r.
+- Installed with dpkg (with OpenJDK 21 present), started with bitscribe-java, served the
+  app only on 127.0.0.1 with a random key; requests without the key, with another Host or
+  another Origin were refused (403). Removed cleanly with dpkg -r.
+- Real builds through the installed helper: every one of the 105 lessons was sent as the
+  learner's code, compiled with javac and run with java (tests with BitScribe$Tests):
+  105 passed. A broken copy of each (one semicolon removed) was refused with javac's
+  error and line for all 105.
+- From the app page served by the helper (in Chromium): a lesson's real build and test run,
+  and the Writer's final test with the finished native BitScribe, both worked.
+- Writer through the helper: wrote a 4-page book and sent back the PDF, EPUB, text and
+  quality report.
 
-Android (.apk)
-- Signed with a new key for this app (v1 and v2 signatures checked), package
-  app.bitscribe.inarm.course, label "BitScribe in ARM", version 1.0.0 (code 100).
+Single HTML and Android (.apk)
+- Opened in headless Chromium (desktop and phone size, light and dark): no page errors.
+  The Writer wrote a book in the page with the finished BitScribe compiled to JavaScript
+  (TeaVM), and the multi-topic test ran in the page. The same small-model run in the page
+  and in real Java gave the same book text.
+- The .apk is signed with a new key made for this app (v1 and v2 signatures checked),
+  package app.bitscribe.javagrow, label "BitScribe in Java", version 1.0.0 (code 100).
   It installs beside the other BitScribe apps. Not tried on a phone here.
 
-Single HTML
-- Built from the same app files as the .apk and .deb; the app's own checks pass on those files.
-
-Final test with the small model (offline, sample articles only)
-- Books that pass all 11 checks: 0 of 8, as expected for the small model. Each book passes 6
-  to 8 of the 11. All 8 fail on the model's own explanation, the share of the model's sections
-  that pass the checks, and index size; some also on reading level or glossary size. Full results: final-test-small-model/summary.txt.
+Final test with the small model (offline, sample articles only, 40 pages asked)
+- 8 topics: volcanoes (earth science), the Roman Empire (history), photosynthesis
+  (biology), Pythagoras' theorem (maths), how the Internet works (technology), personal
+  finance for teenagers (money), the history of jazz (music), and bees from the sample
+  notes folder.
+- Books that pass all 11 checks: 0 of 8, as expected for the small model. Volcanoes, the
+  Roman Empire and bees pass 2 of 11 (reading level, references), photosynthesis 3 (also
+  the index). The four topics not among the sample articles pass 0: offline there is
+  nothing to write from. Every book fails on the model's own explanation, the share of
+  the book in its own words, the model's paragraphs passing the checks, and length.
+  Full results: final-test-small-model/.
 
 Not tested here
-- The official microsoft/bitnet-b1.58-2B-4T weights: huggingface.co could not be reached from
-  the build machine. README.txt has the download steps and the one command to run.
-- A real ARM computer (Raspberry Pi) and an Android phone.
+- The official microsoft/bitnet-b1.58-2B-4T weights: huggingface.co could not be reached
+  from the build machine, so whether the finished BitScribe writes sellable books with it
+  is not known yet. README.txt has the download steps and the one command to run. Speed
+  with full-size layers measured here: about 2 tokens a second on 4 cores.
+- Web research (Wikipedia) from the desktop app, an Android phone, and Java 17 itself (the
+  code is compiled for Java 17 and was run on Java 21).

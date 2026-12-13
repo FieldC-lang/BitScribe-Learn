@@ -1,127 +1,95 @@
-BitScribe in ARM 1.0.0
-======================
+BitScribe in Java 1.0.0
+=======================
 
-A step-by-step course. You write BitScribe, a textbook writer, in ARMv7
-assembly. It starts with "hello" and grows, one working version at a time,
-into a BitNet b1.58 language model that loads and runs Microsoft's official
-microsoft/bitnet-b1.58-2B-4T, made faster step by step with NEON until it
-beats optimised C and Rust. The course has 18 units and 105 lessons.
+A step-by-step course. You write BitScribe, a textbook writer, in Java. It
+starts with "hello" and grows, one lesson at a time, into a full BitNet b1.58
+language model that loads and runs Microsoft's official
+microsoft/bitnet-b1.58-2B-4T. The course has 18 units and 105 lessons, mostly
+following BitScribe in Rust. Every lesson's solution was compiled with real
+javac and run with real java before release.
 
-It is built the way BitScribe in Rust is built: a shorter course, real
-builds on Linux, a one-command final test of eight books, and an 11-check
-bar for a sellable book. It is a separate release. It installs next to
-BitScribe ARM Full Speed 3.0.0 and the other courses and does not replace
-or touch them (its own package name, address, browser profile and saved
-progress). On first start it brings over your Full Speed settings (look,
-fonts, reading level); lesson progress starts fresh because the course is new.
+This is a separate release. It installs next to the Rust and ARM courses and
+does not replace them.
 
 Files in this folder
 --------------------
-BitScribe-in-ARM.html                 The whole course in one file. Open it in any modern browser.
-BitScribe-in-ARM-1.0.0.apk            Android 5 to 14 (signed v1 and v2). Package app.bitscribe.inarm.course.
-bitscribe-in-arm_1.0.0_amd64.deb      Debian, Ubuntu or Mint on 64-bit PCs. Real ARM builds live here.
-bitscribe-in-arm-1.0.0-source.tar.gz  The course, the app, the launcher and the build scripts (see BUILD.txt inside).
-SHA256SUMS.txt                        Checksums for the files above.
-TEST-REPORT.txt                       What was tested before release, and what happened.
-final-test-small-model/               What the finished BitScribe wrote here with its small model (see below).
-COPYRIGHT.txt                         Third-party notices.
+BitScribe-in-Java.html             The whole course in one file. Open it in any modern browser.
+BitScribe-in-Java-1.0.0.apk        Android 5 to 14 (signed v1 and v2). Package app.bitscribe.javagrow.
+bitscribe-java_1.0.0_all.deb       Debian, Ubuntu or Mint (any PC; needs Java 17 or newer).
+bitscribe-java-1.0.0-source.tar.gz The course text, the app, the helper and the build scripts.
+SHA256SUMS.txt                     Checksums for the four files above.
+TEST-REPORT.txt                    What was tested, and how.
+final-test-small-model/            What the finished BitScribe wrote here with its small model (see below).
 
-The Android signing key is not in this folder or in the source. It is kept
-privately so that later versions can update this app.
+The Android signing key is not in this folder or in the source archive. It is
+kept privately with the project, so later versions can update the app.
 
 Installing
 ----------
-Browser: open BitScribe-in-ARM.html. Your progress is saved in that browser.
-  Lessons run on the built-in ARM emulator. The Writer page writes books
-  with the small model, right in the page.
+Browser: open BitScribe-in-Java.html. Your progress is saved in that browser.
+  Lessons show the output recorded with real Java. The Writer tab writes books
+  with the small model, right in the page (the finished BitScribe, compiled
+  from Java to JavaScript).
 
-Android: copy the .apk to the phone, open it, and allow "install unknown
-  apps" for your file manager when Android asks. Lessons run on the
-  built-in ARM emulator.
+Android: copy the .apk to the phone, open it, and allow "install unknown apps"
+  for your file manager when Android asks.
 
-Linux:  sudo apt install ./bitscribe-in-arm_1.0.0_amd64.deb
-  Then open "BitScribe in ARM" from the app menu, or run bitscribe-in-arm.
+Linux:  sudo apt install ./bitscribe-java_1.0.0_all.deb
+  Then open "BitScribe in Java" from the app menu, or run bitscribe-java.
+  If a Java compiler is installed (sudo apt install openjdk-17-jdk-headless,
+  or any JDK 17 or newer), every lesson compiles and runs your own code for
+  real with javac and java, and a lesson only passes when its run (or its
+  tests) pass. The Writer can then use web research, books of up to 600 pages
+  and 10 volumes, and the official model. Books are saved in ~/BitScribe/books.
+  Official models go in ~/BitScribe/models/<name>/ (the folder holds
+  config.json and model.safetensors).
 
-Real ARM builds (Linux)
------------------------
-With the GNU ARM tools installed, every lesson is also assembled, linked
-and run for real, on top of the emulator run. A lesson passes only when
-both runs pass. On a PC the ARM program runs through qemu-arm; on a 32-bit
-ARM Linux computer it runs directly.
+The official model and the final test (on your own computer)
+------------------------------------------------------------
+The weights cannot be downloaded in the place this course was built, so the
+last step is yours. Unit 17, lesson "Downloading the real model and the final
+test", walks through it. In short:
 
-  sudo apt install gcc-arm-linux-gnueabihf binutils-arm-linux-gnueabihf libc6-dev-armhf-cross qemu-user-static
+  mkdir -p ~/BitScribe/models/bitnet-2b4t && cd ~/BitScribe/models/bitnet-2b4t
+  for f in config.json generation_config.json tokenizer.json tokenizer_config.json model.safetensors; do
+    curl -L -O https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/resolve/main/$f
+  done
 
-  bitscribe-in-arm --check-tools     says whether real builds work here
+model.safetensors is about 1.19 GB. Check the sizes against the model page,
+and read its licence before you sell books (it was MIT when this was written).
 
-The Profile page shows the same. Without the tools, lessons still run on
-the emulator, and the app says so. On the Writer page you can choose to
-run your own BitScribe for real; books are saved in ~/BitScribe/books, and
-official models go in ~/BitScribe/models/<name>/.
+Then run the final test with one command, the proof of whether the finished
+BitScribe writes sellable books on any topic:
 
-The official model (on your own computer)
------------------------------------------
-The weights could not be downloaded where this course was built, so this
-step is yours. Unit 18, lesson "Write sellable books with the official
-BitNet", walks through it. In short:
+  mkdir -p ~/BitScribe/final && cd ~/BitScribe/final && java -Xss64m -Xmx4g -cp /usr/lib/bitscribe-java/bitscribe-java.jar BitScribe --model ~/BitScribe/models/bitnet-2b4t --final-test --pages 40
 
-  1. Open https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/tree/main
-  2. Download config.json, model.safetensors (about 1.2 GB) and tokenizer.json.
-  3. Put the three files in a folder ~/BitScribe/models/bitnet-2b4t
-     (make the folders if they are not there).
+(That is the .deb's copy of BitScribe 1.0. With your own course code, compile
+it with  javac -d classes BitScribe.java  and use  -cp classes  instead.)
+Leave out --offline so it can research on Wikipedia. Add
+--sources NOTES-FOLDER TOPIC to test an eighth book from your own notes. It
+prints which books pass, and writes final-test/summary.txt and one quality
+report per book. Java runs the 2B model at roughly 2 tokens (about 1.5 words) a second on a
+4-core PC, so 8 books of 40 pages take many hours: try --pages 10 first.
 
-  Or in a terminal:
-    mkdir -p ~/BitScribe/models/bitnet-2b4t && cd ~/BitScribe/models/bitnet-2b4t
-    for f in config.json tokenizer.json model.safetensors; do
-      curl -L -O https://huggingface.co/microsoft/bitnet-b1.58-2B-4T/resolve/main/$f
-    done
-
-Check the sizes against the model page, and read its licence before you
-sell books (it was MIT when this was written). You need about 3 GB of free
-disk space and 4 GB of memory or more.
-
-Check that it loads (it prints "model: 30 layers, 2560 dims" near the start):
-
-  bitscribe-in-arm --model bitnet-2b4t --topic "Volcanoes" --pages 2
-
-The final test: one command
----------------------------
-  bitscribe-in-arm --final-test --model bitnet-2b4t
-
-It writes a 10-page book on each of 8 very different topics (volcanoes,
-the Roman Empire, photosynthesis, Pythagoras' theorem, how the Internet
-works, personal finance for teenagers, the history of jazz, baking bread),
-checks each one, and prints a summary of which pass. Everything goes to
-~/BitScribe/final-tests/<date>/final-test/, with summary.txt, one quality
-report per book, and the PDF, EPUB and Markdown of each book. Leave out
---offline so it can research on Wikipedia (it needs curl). --pages N and
---books N change the size of the run.
-
-The command runs the course's finished BitScribe built for your computer,
-so it is quick. Your own assembly version runs the same test from the
-course's last lessons, or on a Raspberry Pi from "Export project".
-
-The 11 checks each book must pass: at least 3 learning objectives, a
-worked example and 5 exercises with answers in every chapter; the model's
-own explanation in every chapter; at least half the text in the book's own
-words; 80% of the model's sections passing the fact and voice checks;
-reading level within 2 grades of the one asked for; a glossary of 10 terms
-or more; every source in the reference list; an index of 20 terms or more;
-and at least 80% of the pages asked for. A book that passes all 11 is then
-read by a person before it is sold.
+The bar each book must pass (the 11 checks): at least 3 learning objectives,
+a worked example and 5 exercises with answers in every chapter, the model's
+own explanation in every chapter, at least half the text in the book's own
+words, 80% of the model's paragraphs passing the fact and voice checks,
+reading level within 2 grades of the one asked for, a glossary of 10 terms or
+more, every source in the reference list, an index of 20 terms or more, and
+at least 80% of the pages asked for. A book that passes all 11 is then read
+by a person before it is sold.
 
 What the small model managed here
 ---------------------------------
-final-test-small-model/summary.txt is an honest run of the same test with
-the small model you train in the course, offline, with only the sample
-articles. All 8 books were marked NOT READY, as the course says they will
-be: the small model's sections rarely pass the checks and the index stays
-short. The structure, contents page, exercises, glossary, PDF and EPUB all
-work. Sellable quality needs the official 2B4T model, which has not been
-run here, so whether it reaches 8 of 8 is what your own final test will
-show.
+final-test-small-model/summary.txt is an honest run of the same test with the
+small model you train in the course, offline, with only the 24 sample
+articles, on 8 topics (7 built in, plus one from the sample bee notes). Every
+book was marked NOT READY, as the course says it will be: the small model's
+paragraphs never pass the checks, so the books are only quoted source text.
+Topics that are not among the 24 articles come out almost empty offline. The
+structure, contents page, PDF and EPUB all work. Sellable quality needs the
+official model and web research, which only your own computer can provide,
+and it has not been tested here.
 
-Other commands
---------------
-  bitscribe-in-arm train --text my_notes.txt --steps 2000 --out mine
-      trains a small BitNet; it is saved in ~/BitScribe/models/mine
-  bitscribe-in-arm --help
+Credits and licences: see COPYRIGHT.txt.
